@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>טיול משפחתי לתאילנד – ספטמבר–אוקטובר 2025</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Varela+Round&display=swap" rel="stylesheet">
+  <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root{
+      --primary:#0288d1;
+      --primary-700:#01579b;
+      --bg:#f0f8ff;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:'Varela Round',sans-serif;background:var(--bg);display:flex;height:100vh;color:#fff}
+    aside{width:330px;background:#e3f2fd;color:#003B73;padding:16px;border-left:4px solid var(--primary);overflow-y:auto}
+    aside h3{margin:0 0 10px;color:#0d47a1;text-align:center}
+    .calendar-month{font-weight:bold;margin:14px 0 6px;font-size:1.05rem;border-bottom:1px solid #90caf9;padding-bottom:4px}
+    .calendar-day{background:#bbdefb;border-radius:10px;padding:10px;margin-bottom:8px;cursor:pointer;transition:.2s}
+    .calendar-day .date{font-weight:700;color:#1565c0}
+    .calendar-day .event{display:block;color:#123;margin-top:4px}
+    .calendar-day .tag{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:999px;background:#e1f5fe;color:#01579b;font-size:.78rem}
+    .calendar-day.active{background:#2196f3;color:#fff}
+
+    main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+    header{background:url('flight.jpg') center/cover no-repeat;color:#fff;text-align:center;padding:54px 20px;font-size:2.2rem;text-shadow:2px 2px 6px #000}
+    nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;background:var(--primary);padding:10px}
+    nav button{background:var(--primary-700);color:#fff;border:none;padding:10px 16px;border-radius:30px;cursor:pointer;display:flex;align-items:center;gap:8px}
+    nav button:hover,nav button.active{background:#4fc3f7;color:#003}
+
+    .page{display:none;position:relative;flex:1;overflow:auto;background-position:center;background-size:cover}
+    .page.active{display:block}
+    .overlay{background:rgba(0,0,0,.58);margin:26px auto;padding:22px;border-radius:16px;max-width:980px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+    h2{margin:0 0 12px;border-bottom:2px solid rgba(255,255,255,.9);padding-bottom:8px;font-size:1.8rem}
+    .meta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+    .meta .pill{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);padding:6px 10px;border-radius:999px;display:flex;align-items:center;gap:8px}
+    .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+    @media (max-width:900px){.grid{grid-template-columns:1fr}}
+    ul{margin:8px 0 0 0;padding:0 18px}
+    li{margin:6px 0}
+    a{color:#82b1ff}
+    .map{height:260px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.25)}
+    .note{margin-top:10px;font-style:italic;background:rgba(255,255,255,.14);padding:10px;border-radius:10px}
+    .flex{display:flex;gap:10px;flex-wrap:wrap}
+    .badge{background:#ffecb3;color:#5d4037;border-radius:8px;padding:2px 8px;display:inline-flex;align-items:center;gap:6px}
+  </style>
+</head>
+<body>
+
+<aside>
+  <h3>📅 לוח מסע – ספטמבר–אוקטובר 2025</h3>
+  <div class="calendar-month">ספטמבר 2025</div>
+  <div class="calendar-day" data-page="flight-out"><span class="date">15.9</span> <span class="event">✈️ יציאה: ישראל → דובאי → בנגקוק</span><span class="tag">בקש העברת מזוודות</span></div>
+  <div class="calendar-day" data-page="kosamui"><span class="date">16–22.9</span> <span class="event">🚗 קוסמוי – Holiday Inn</span></div>
+  <div class="calendar-day" data-page="krabi"><span class="date">22–26.9</span> <span class="event">✈️ קראבי – AVANI</span><span class="tag">ראש השנה 22–24.9</span></div>
+  <div class="calendar-day" data-page="khaolak"><span class="date">26–29.9</span> <span class="event">🚐 קאו־לק – Kalima</span></div>
+  <div class="calendar-day" data-page="phuket-marin"><span class="date">29.9–1.10</span> <span class="event">🚐 פוקט – THE MARIN (קאמלה)</span></div>
+
+  <div class="calendar-month">אוקטובר 2025</div>
+  <div class="calendar-day" data-page="phuket-andaman"><span class="date">1–6.10</span> <span class="event">🕊️ פוקט – ANDAMAN (פטונג)</span><span class="tag">ערב–יום כיפור 1–2.10</span></div>
+  <div class="calendar-day" data-page="pattaya"><span class="date">6–10.10</span> <span class="event">✈️ פטאיה – Grand Mirage</span><span class="tag">סוכות מתחיל 6.10</span></div>
+  <div class="calendar-day" data-page="huahin"><span class="date">10–12.10</span> <span class="event">🚐 הואה הין – Holiday Inn</span></div>
+  <div class="calendar-day" data-page="bangkok"><span class="date">12–16.10</span> <span class="event">🚐 בנגקוק – Princess</span><span class="tag">שמ״ע/שמחת תורה 13–15.10</span></div>
+  <div class="calendar-day" data-page="flight-home"><span class="date">16.10</span> <span class="event">✈️ חזרה: בנגקוק → דובאי → ישראל</span></div>
+</aside>
+
+<main>
+  <header>טיול משפחתי לתאילנד – 2025</header>
+  <nav>
+    <button class="active" data-page="flight-out"><i class="fas fa-plane"></i> טיסה יציאה</button>
+    <button data-page="kosamui"><i class="fas fa-car"></i> קוסמוי</button>
+    <button data-page="krabi"><i class="fas fa-plane"></i> קראבי</button>
+    <button data-page="khaolak"><i class="fas fa-shuttle-van"></i> קאו־לק</button>
+    <button data-page="phuket-marin"><i class="fas fa-shuttle-van"></i> פוקט – THE MARIN</button>
+    <button data-page="phuket-andaman"><i class="fas fa-hotel"></i> פוקט – ANDAMAN</button>
+    <button data-page="pattaya"><i class="fas fa-plane"></i> פטאיה</button>
+    <button data-page="huahin"><i class="fas fa-shuttle-van"></i> הואה הין</button>
+    <button data-page="bangkok"><i class="fas fa-city"></i> בנגקוק</button>
+    <button data-page="flight-home"><i class="fas fa-plane-departure"></i> טיסה חזרה</button>
+  </nav>
+
+  <!-- ====== עמודים מלאים עם רקעים, המלונות ומפות ====== -->
+  <!-- Flight Out -->
+  <div class="page active" id="flight-out" style="background:url('flight.jpg') center/cover no-repeat;">
+    <div class="overlay">
+      <h2>טיסה מישראל לדובאי ולבנגקוק</h2>
+      <div class="meta">
+        <div class="pill"><i class="fas fa-plane"></i> טיסה ישירה TLV → DXB → BKK</div>
+        <div class="pill">🕒 15.9.2025</div>
+      </div>
+      <p>יציאה מוקדמת בבוקר, מעבר בדובאי ומשם טיסה לבנגקוק. מומלץ להזמין מראש מזוודות ולהעביר תיקים על מנת לחסוך זמן.</p>
+      <div id="map-flight-out" class="map"></div>
+    </div>
+  </div>
+
+  <!-- Koh Samui -->
+  <div class="page" id="kosamui" style="background:url('kosamui.jpg') center/cover no-repeat;">
+    <div class="overlay">
+      <h2>קוסמוי – Holiday Inn</h2>
+      <div class="meta">
+        <div class="pill">16–22.9.2025</div>
+        <div class="pill"><i class="fas fa-hotel"></i> Holiday Inn Koh Samui</div>
+      </div>
+      <p>חופשה רגועה בחופים, בריכות ומסעדות. מומלץ לשכור רכב או קטנוע להגעה למרכזים.</p>
+      <ul>
+        <li>חופים: Chaweng, Lamai</li>
+        <li>אטרקציות: Big Buddha, Fisherman Village</li>
+        <li>מסעדות: Coco Tam's, Green Bird</li>
+      </ul>
+      <div id="map-kosamui" class="map"></div>
+    </div>
+  </div>
+
+  <!-- Krabi -->
+  <div class="page" id="krabi" style="background:url('krabi.jpg') center/cover no-repeat;">
+    <div class="overlay">
+      <h2>קראבי – AVANI</h2>
+      <div class="meta">
+        <div class="pill">22–26.9.2025</div>
+        <div class="pill"><i class="fas fa-hotel"></i> AVANI Krabi</div>
+      </div>
+      <p>חופים יפהפיים, סיור באיים והנאה מספורט ימי.</p>
+      <ul>
+        <li>חופים: Ao Nang, Railay</li>
+        <li>אטרקציות: שייט לאיים הקרובים, טיפוס צוקים</li>
+        <li>מסעדות: Lae Lay Grill, Ruen Mai</li>
+      </ul>
+      <div id="map-krabi" class="map"></div>
+    </div>
+  </div>
+
+  <!-- Khao Lak -->
+  <div class="page" id="khaolak" style="background:url('khaolak.jpg') center/cover no-repeat;">
+    <div class="overlay">
+      <h2>קאו־לק – Kalima</h2>
+      <div class="meta">
+        <div class="pill">26–29.9.2025</div>
+        <div class="pill"><i class="fas fa-hotel"></i> Kalima Khao Lak</div>
+      </div>
+      <p>חופשה רגועה, פעילויות משפחתיות וחופים שקטים.</p>
+      <ul>
+        <li>חופים: Nang Thong, Pak Weep</li>
+        <li>אטרקציות: פארק מים, שייט סירה</li>
+        <li>מסעדות: Trattoria Pizzeria, Palm Court</li>
+      </ul>
+      <div id="map-khaolak" class="map"></div>
+    </div>
+  </div>
+
+  <!-- Phuket THE MARIN -->
+  <div class="page" id="phuket-marin" style="background:url('phuket.jpg') center/cover no-repeat;">
+    <div class="overlay">
+      <h2>פוקט – THE MARIN (קאמלה)</h2>
+      <div class="meta">
+        <div class="pill">29.9–1.10.2025</div>
+        <div class="pill"><i class="fas fa-hotel"></i> THE MARIN Kamala</div>
+      </div>
+      <p>שהייה קצרה, חופים יפים, טיולים קצרים לאטרקציות בסביבה.</p>
+      <ul>
+        <li>חופים: Kamala Beach</li>
+        <li>אטרקציות: Phuket Fantasea, Jungceylon Mall</li>
+        <li>מסעדות: La Gritta, Bampot</li>
+      </ul>
+      <div id="map-phuket-marin" class="map"></div>
+    </div>
+  </div>
+
+  <!-- Phuket ANDAMAN -->
+  <div class="page" id="phuket-andaman" style="background:url('phuket.jpg') center/cover no-repeat;">
+    <div class="overlay">
+      <h2>פוקט – ANDAMAN (פטונג)</h2>
+      <div class="meta">
+        <div class="pill">1–6.10.2025</div>
+        <div class="pill"><i class="fas fa-hotel"></i> ANDAMAN Patong</div>
+      </div>
+      <p>חופים, שווקים, חיי לילה, ערב יום כיפור 1–2.10.</p>
+      <ul>
+        <li>חופים: Patong Beach</li>
+        <li>אטרקציות: Bangla Road, Jungceylon</li>
+        <li>מסעדות: No.9 2nd Restaurant, Baan Rim Pa</li>
+      </ul>
+      <div id="map-phuket-andaman" class="map"></div>
+    </div>
+  </div>
+
+  <!-- Pattaya -->
+  <div class="page" id="pattaya" style="background:url('pattaya.jpg') center/cover no-repeat;">
+    <div class="overlay">
+      <h2>פטאיה – Grand Mirage</h2>
+      <div class="meta">
+        <div class="pill">6–10.10.2025</div>
+        <div class="pill"><i class="fas fa-hotel"></i> Grand Mirage Pattaya</div>
+      </div>
+      <p>שהייה בערי חוף, סוכות מתחיל 6.10, טיולי יום לסביבה.</p>
+      <ul>
+        <li>חופים: Pattaya Beach</li>
+        <li>אטרקציות: Nong Nooch Garden, Sanctuary of Truth</li>
+        <li>מסעדות: The Glass House, Mantra</li>
+      </ul>
+      <div id="map-pattaya" class="map"></div>
+    </div>
+  </div>
+
+  <!-- Hua Hin -->
+  <div class="page" id="huahin" style="background:url('huahin.jpg') center/cover no-repeat;">
+    <div class="overlay">
+      <h2>הואה הין – Holiday Inn</h2>
+      <div class="meta">
+        <div class="pill">10–12.10.2025</div>
+        <div class="pill"><i class="fas fa-hotel"></i> Holiday Inn Hua Hin</div>
+      </div>
+      <p>שהייה קצרה בחוף, מנוחה ומרכזים מסחריים.</p>
+      <ul>
+        <li>חופים: Hua Hin Beach</li>
+        <li>אטרקציות: Cicada Market, Railway Station</li>
+      </ul>
+      <div id="map-huahin" class="map"></div>
+    </div>
+  </div>
+
+  <!-- Bangkok -->
+  <div class="page" id="bangkok" style="background:url('bangkok.jpg') center/cover no-repeat;">
+    <div class="overlay">
+      <h2>בנגקוק – Princess</h2>
+      <div class="meta">
+        <div class="pill">12–16.10.2025</div>
+        <div class="pill"><i class="fas fa-hotel"></i> Princess Hotel Bangkok</div>
+      </div>
+      <p>סיום הטיול, שווקים, מקדשים וטיולים עירוניים. שמ״ע/שמחת תורה 13–15.10.</p>
+      <ul>
+        <li>אטרקציות: Grand Palace, Wat Pho, Chatuchak Market</li>
+        <li>מסעדות: Somboon Seafood, Blue Elephant</li>
+      </ul>
+      <div id="map-bangkok" class="map"></div>
+    </div>
+  </div>
+
+  <!-- Flight Home -->
+  <div class="page" id="flight-home" style="background:url('return.jpg') center/cover no-repeat;">
+    <div class="overlay">
+      <h2>חזרה: בנגקוק → דובאי → ישראל</h2>
+      <div class="meta">
+        <div class="pill"><i class="fas fa-plane-departure"></i> BKK → DXB → TLV</div>
+        <div class="pill">16.10.2025</div>
+      </div>
+      <p>טיסה חזרה, מעבר בדובאי והגעה לישראל בשעות הערב.</p>
+      <div id="map-flight-home" class="map"></div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  const navButtons=[...document.querySelectorAll('nav button')];
+  const pages=[...document.querySelectorAll('.page')];
+  const calendarDays=[...document.querySelectorAll('.calendar-day')];
+  function showPage(id){
+    navButtons.forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+    pages.forEach(p=>p.classList.toggle('active',p.id===id));
+    calendarDays.forEach(d=>d.classList.toggle('active',d.dataset.page===id));
+    initPageMap(id);
+    const activeDay=document.querySelector(`.calendar-day[data-page="${id}"]`);
+    if(activeDay){ activeDay.scrollIntoView({behavior:'smooth',block:'center'}); }
+  }
+  navButtons.forEach(btn=>btn.addEventListener('click',()=>showPage(btn.dataset.page)));
+  calendarDays.forEach(day=>day.addEventListener('click',()=>showPage(day.dataset.page)));
+
+  const pageCoords={
+    'flight-out':[ {lat:32.0005,lng:34.8708,label:'TLV'}, {lat:25.2532,lng:55.3657,label:'DXB'}, {lat:13.6900,lng:100.7501,label:'BKK'} ],
+    'kosamui':[ {lat:9.5120,lng:100.0136,label:'Koh Samui'} ],
+    'krabi':[ {lat:8.0863,lng:98.9063,label:'Krabi'} ],
+    'khaolak':[ {lat:8.6595,lng:98.2420,label:'Khao Lak'} ],
+    'phuket-marin':[ {lat:7.9528,lng:98.2807,label:'Kamala'} ],
+    'phuket-andaman':[ {lat:7.8965,lng:98.2950,label:'Patong'} ],
+    'pattaya':[ {lat:12.9236,lng:100.8825,label:'Pattaya'} ],
+    'huahin':[ {lat:12.5684,lng:99.9577,label:'Hua Hin'} ],
+    'bangkok':[ {lat:13.7563,lng:100.5018,label:'Bangkok'} ],
+    'flight-home':[ {lat:13.6900,lng:100.7501,label:'BKK'}, {lat:25.2532,lng:55.3657,label:'DXB'}, {lat:32.0005,lng:34.8708,label:'TLV'} ]
+  };
+  const mapObjs={};
+  function makeMap(elId, points){
+    const el=document.getElementById('map-'+elId);
+    if(!el) return;
+    if(mapObjs[elId]){
+      mapObjs[elId].setView([points[0].lat, points[0].lng], 6);
+      return;
+    }
+    const m=L.map('map-'+elId,{ scrollWheelZoom:false });
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{ maxZoom:19, attribution:'&copy; OpenStreetMap' }).addTo(m);
+    const group=[];
+    points.forEach(p=>{
+      const marker=L.marker([p.lat,p.lng]).addTo(m);
+      marker.bindPopup(p.label);
+      group.push([p.lat,p.lng]);
+    });
+    if(group.length===1){ m.setView(group[0],11); }else{ const bounds=L.latLngBounds(group); m.fitBounds(bounds.pad(0.3)); }
+    mapObjs[elId]=m;
+  }
+  function initPageMap(pageId){
+    const pts=pageCoords[pageId];
+    if(!pts) return;
+    makeMap(pageId, pts);
+  }
+  initPageMap('flight-out');
+</script>
+
+</body>
+</html>
